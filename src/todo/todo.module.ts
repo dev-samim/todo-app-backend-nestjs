@@ -3,10 +3,12 @@ import { TodoService } from './todo.service';
 import { TodoController } from './todo.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Todo, TodoSchema } from './schemas/todo.schema';
+import { UserModule } from 'src/user/user.module';
 
 @Module({
   imports : [
-    MongooseModule.forFeature([{name : Todo.name, schema : TodoSchema}])
+    MongooseModule.forFeature([{name : Todo.name, schema : TodoSchema}]),
+    UserModule
   ],
   providers: [TodoService],
   controllers: [TodoController]

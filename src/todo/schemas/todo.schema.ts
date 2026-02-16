@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { HydratedDocument } from "mongoose";
+import { HydratedDocument, Types} from "mongoose";
+import { User } from "src/user/schema/user.schema";
 
 export type TodoDocument = HydratedDocument<Todo>
 
@@ -15,6 +16,9 @@ export class Todo {
 
     @Prop({default : false})
     is_completed : boolean
+
+    @Prop({type : Types.ObjectId, ref : "User", index : true, required : true})
+    user: Types.ObjectId
     
 }
 

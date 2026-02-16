@@ -1,21 +1,21 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Todo, TodoDocument } from './schemas/todo.schema';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { CreateTodoDto, UpdateTodoDto } from './todo.dto';
 
 @Injectable()
 export class TodoService {
   constructor(@InjectModel(Todo.name) private TodoModel: Model<Todo>) {}
 
-  async createTodo(todoData: CreateTodoDto): Promise<TodoDocument> {
-    const todo = new this.TodoModel(todoData);
+  async createTodo(todoData: CreateTodoDto, user : string): Promise<TodoDocument> {
+    const todo = new this.TodoModel({...todoData, user});
     await todo.save();
     return todo;
   }
 
-  async getAllTodos() {
-    const todos = this.TodoModel.find().lean();
+  async getAllTodos(id : string) {
+    const todos = this.TodoModel.find({user : new Types.ObjectId(id)})
     return todos;
   }
 

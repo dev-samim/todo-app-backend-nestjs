@@ -9,19 +9,23 @@ import {
   Param,
   Delete,
   NotFoundException,
+  UseGuards,
+  Req,
 } from '@nestjs/common';
 import { TodoService } from './todo.service';
 import { CreateTodoDto, UpdateTodoDto } from './todo.dto';
 import { MongoIdPipe } from 'src/common/pipe/mongo-id-pipe/mongo-id-pipe.pipe';
+import { AuthGuard } from 'src/common/guard/auth/auth.guard';
 
 @Controller('todos')
 export class TodoController {
   constructor(private readonly todoService: TodoService) {}
 
+  @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.CREATED)
   @Post()
-  async createTodo(@Body() createTodoDto: CreateTodoDto) {
-    const todo = await this.todoService.createTodo(createTodoDto);
+  async createTodo(@Body() createTodoDto: CreateTodoDto, @Req() req) {
+    const todo = await this.todoService.createTodo(createTodoDto, req.user);
     return {
       statusCode: HttpStatus.CREATED,
       message: 'New Todo Created',
@@ -29,15 +33,17 @@ export class TodoController {
     };
   }
 
+  @UseGuards(AuthGuard)
   @Get()
-  async getAllTodo() {
-    const todos = await this.todoService.getAllTodos();
+  async getAllTodo(@Req() req) {
+    const todos = await this.todoService.getAllTodos(req.user);
     return {
-      statusCode: HttpStatus.CREATED,
+      statusCode: HttpStatus.OK,
       data: todos,
     };
   }
 
+  @UseGuards(AuthGuard)
   @Put(':id')
   async updateTodoById(
     @Param('id', MongoIdPipe) id: string,
@@ -50,12 +56,14 @@ export class TodoController {
     };
   }
 
+  @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   async deleteTodoById(@Param('id', MongoIdPipe) id: string) {
     return await this.todoService.deleteTodoById(id);
   }
 
+  @UseGuards(AuthGuard)
   @Get(':id')
   async findTodoById(@Param('id', MongoIdPipe) id: string) {
     const todo = await this.todoService.findTodoById(id);
