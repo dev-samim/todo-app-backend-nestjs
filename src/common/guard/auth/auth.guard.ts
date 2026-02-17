@@ -18,8 +18,8 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException("invalid access token");
     }
     try {
-      const payload = this.jwtService.validateAccessToken(token) as {id : string}
-      req.user = payload.id;
+      const payload = this.jwtService.validateAccessToken(token) as {id : string, role : string}
+      req.user = payload;
     } catch (error) {
       throw new UnauthorizedException("invalid access token");
     }

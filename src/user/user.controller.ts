@@ -60,7 +60,7 @@ export class UserController {
   @UseGuards(AuthGuard)
   @Get("me")
   async getCurrentUser(@Req() req) {
-    const user = await this.userService.findUserById(req.user);
+    const user = await this.userService.findUserById(req.user.id);
     if (!user) {
       throw new UnauthorizedException();
     }
@@ -73,7 +73,7 @@ export class UserController {
   @UseGuards(AuthGuard)
   @Put("me")
   async updateUser(@Req() req, @Body() updateUserDto : UpdateUserDto){
-     const user = await this.userService.findUserById(req.user);
+     const user = await this.userService.findUserById(req.user.id);
      if (!user) {
       throw new UnauthorizedException();
     }
@@ -92,7 +92,7 @@ export class UserController {
   @UseGuards(AuthGuard)
   @Delete("me")
   async deleteUser(@Req() req){
-    await this.userService.deleteUSer(req.user)
+    await this.userService.deleteUSer(req.user.id)
     return
   }
 }

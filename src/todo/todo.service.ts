@@ -9,7 +9,7 @@ export class TodoService {
   constructor(@InjectModel(Todo.name) private TodoModel: Model<Todo>) {}
 
   async createTodo(todoData: CreateTodoDto, user : string): Promise<TodoDocument> {
-    const todo = new this.TodoModel({...todoData, user});
+    const todo = new this.TodoModel({...todoData, user : new Types.ObjectId(user)});
     await todo.save();
     return todo;
   }

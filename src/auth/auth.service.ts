@@ -26,7 +26,7 @@ export class AuthService {
       throw new UnauthorizedException('invalid credentials');
     }
 
-    const token = this.jwtService.signAccessToken({ id: user._id })
+    const token = this.jwtService.signAccessToken({ id: user._id, role : user.role })
 
     return {
       id: user._id,

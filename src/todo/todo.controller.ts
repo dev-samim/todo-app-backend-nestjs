@@ -14,10 +14,15 @@ import {
 } from '@nestjs/common';
 import { TodoService } from './todo.service';
 import { CreateTodoDto, UpdateTodoDto } from './todo.dto';
-import { MongoIdPipe } from 'src/common/pipe/mongo-id-pipe/mongo-id-pipe.pipe';
+import { MongoIdPipe } from 'src/common/pipe/mongo-id-pipe/mongo-id.pipe';
 import { AuthGuard } from 'src/common/guard/auth/auth.guard';
+import { Roles } from 'src/common/guard/roles/roles.decorator';
+import { Role } from 'src/common/guard/roles/roles.enum';
+import { RolesGuard } from 'src/common/guard/roles/roles.guard';
+
 
 @Controller('todos')
+@UseGuards(RolesGuard)
 export class TodoController {
   constructor(private readonly todoService: TodoService) {}
 
@@ -25,7 +30,7 @@ export class TodoController {
   @HttpCode(HttpStatus.CREATED)
   @Post()
   async createTodo(@Body() createTodoDto: CreateTodoDto, @Req() req) {
-    const todo = await this.todoService.createTodo(createTodoDto, req.user);
+    const todo = await this.todoService.createTodo(createTodoDto, req.user.id);
     return {
       statusCode: HttpStatus.CREATED,
       message: 'New Todo Created',
@@ -36,13 +41,14 @@ export class TodoController {
   @UseGuards(AuthGuard)
   @Get()
   async getAllTodo(@Req() req) {
-    const todos = await this.todoService.getAllTodos(req.user);
+    const todos = await this.todoService.getAllTodos(req.user.id);
     return {
       statusCode: HttpStatus.OK,
       data: todos,
     };
   }
 
+  
   @UseGuards(AuthGuard)
   @Put(':id')
   async updateTodoById(
